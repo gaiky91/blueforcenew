@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Business Overview - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Business Overview</h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Detailed analytics and performance metrics for {{ vendor_profile.business_name }}.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <a href="{{ url_for('vendor.dashboard') }}" 
+                           class="btn btn-outline btn-sm">
+                            <i class="fas fa-arrow-left mr-1"></i>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Monthly Performance -->
+            <div class="bg-white rounded-lg shadow">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Monthly Performance (Last 6 Months)</h3>
+                </div>
+                <div class="p-6">
+                    {% if monthly_stats %}
+                        <div class="space-y-4">
+                            {% for stat in monthly_stats %}
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">
+                                        {{ stat.month }}/{{ stat.year }}
+                                    </h4>
+                                    <p class="text-sm text-gray-600">
+                                        {{ stat.count }} requests completed
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-green-600">
+                                        ${{ "%.2f"|format(stat.earnings or 0) }}
+                                    </p>
+                                    <p class="text-sm text-gray-500">Revenue</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-chart-line text-gray-400 text-3xl mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Performance Data</h3>
+                            <p class="text-gray-600">
+                                Complete some service requests to see your performance metrics.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Category Performance -->
+            <div class="bg-white rounded-lg shadow">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Performance by Category</h3>
+                </div>
+                <div class="p-6">
+                    {% if category_stats %}
+                        <div class="space-y-4">
+                            {% for stat in category_stats %}
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">
+                                        {% set category = vendor_profile.categories | selectattr('category_id', 'equalto', stat.category_id) | first %}
+                                        {{ category.category.category_name if category else 'Unknown Category' }}
+                                    </h4>
+                                    <p class="text-sm text-gray-600">
+                                        {{ stat.count }} requests completed
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex items-center">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-yellow-400' if i <= (stat.avg_rating or 0) else 'text-gray-300' }} text-sm"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <p class="text-sm text-gray-500 mt-1">
+                                        {{ "%.1f"|format(stat.avg_rating or 0) }} avg rating
+                                    </p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-tags text-gray-400 text-3xl mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Category Data</h3>
+                            <p class="text-gray-600">
+                                Complete service requests in different categories to see performance breakdown.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Summary -->
+        <div class="mt-8 bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Business Summary</h3>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600">
+                            {{ vendor_profile.categories|length }}
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">Service Categories</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">
+                            {{ "%.1f"|format(vendor_profile.rating or 0) }}
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">Average Rating</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-600">
+                            {{ vendor_profile.total_reviews }}
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">Total Reviews</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-orange-600">
+                            {{ vendor_profile.employees.filter_by(is_active=True).count() }}
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">Active Employees</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Request #{{ service_request.request_id }} - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <a href="{{ url_for('vendor.requests') }}" 
+                           class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </a>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">
+                                Request #{{ service_request.request_id }}
+                            </h1>
+                            <p class="mt-1 text-sm text-gray-600">
+                                {{ service_request.category.category_name if service_request.category else 'General Service' }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        {% set status_styles = {
+                            'initiated': 'bg-yellow-100 text-yellow-800',
+                            'accepted': 'bg-blue-100 text-blue-800',
+                            'in_progress': 'bg-indigo-100 text-indigo-800',
+                            'completed': 'bg-green-100 text-green-800',
+                            'cancelled': 'bg-red-100 text-red-800'
+                        } %}
+                        <span class="badge badge-lg {{ status_styles.get(service_request.status, 'bg-gray-100 text-gray-800') }}">
+                            {% if service_request.status == 'initiated' %}
+                                <i class="fas fa-clock mr-2"></i>Pending
+                            {% elif service_request.status == 'accepted' %}
+                                <i class="fas fa-check mr-2"></i>Accepted
+                            {% elif service_request.status == 'in_progress' %}
+                                <i class="fas fa-play mr-2"></i>In Progress
+                            {% elif service_request.status == 'completed' %}
+                                <i class="fas fa-check-circle mr-2"></i>Completed
+                            {% elif service_request.status == 'cancelled' %}
+                                <i class="fas fa-times-circle mr-2"></i>Cancelled
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Request Details -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Customer Information -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-user text-blue-600 mr-2"></i>
+                            Customer Information
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Name</label>
+                                <p class="mt-1 text-sm text-gray-900">{{ service_request.user.get_display_name() }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Email</label>
+                                <p class="mt-1 text-sm text-gray-900">
+                                    <a href="mailto:{{ service_request.user.email }}" 
+                                       class="text-blue-600 hover:text-blue-500">
+                                        {{ service_request.user.email }}
+                                    </a>
+                                </p>
+                            </div>
+                            {% if service_request.user.phone %}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Phone</label>
+                                <p class="mt-1 text-sm text-gray-900">
+                                    <a href="tel:{{ service_request.user.phone }}" 
+                                       class="text-blue-600 hover:text-blue-500">
+                                        {{ service_request.user.phone }}
+                                    </a>
+                                </p>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Member Since</label>
+                                <p class="mt-1 text-sm text-gray-900">
+                                    {{ service_request.user.created_at.strftime('%B %Y') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Service Details -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-clipboard-list text-green-600 mr-2"></i>
+                            Service Details
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Service Category</label>
+                                <p class="mt-1 text-sm text-gray-900">
+                                    {{ service_request.category.category_name if service_request.category else 'General Service' }}
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Description</label>
+                                <div class="mt-1 text-sm text-gray-900 bg-gray-50 rounded-lg p-4">
+                                    {{ service_request.service_description }}
+                                </div>
+                            </div>
+                            {% if service_request.requested_date %}
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Preferred Date</label>
+                                    <p class="mt-1 text-sm text-gray-900">
+                                        {{ service_request.requested_date.strftime('%A, %B %d, %Y') }}
+                                    </p>
+                                </div>
+                                {% if service_request.requested_time %}
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Preferred Time</label>
+                                    <p class="mt-1 text-sm text-gray-900">
+                                        {{ service_request.requested_time.strftime('%I:%M %p') }}
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vendor Notes -->
+                {% if service_request.vendor_notes %}
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-sticky-note text-purple-600 mr-2"></i>
+                            Your Notes
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="text-sm text-gray-900 bg-purple-50 rounded-lg p-4">
+                            {{ service_request.vendor_notes }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Timeline -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-history text-indigo-600 mr-2"></i>
+                            Timeline
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="flow-root">
+                            <ul class="-mb-8">
+                                <li>
+                                    <div class="relative pb-8">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
+                                                    <i class="fas fa-plus text-white text-xs"></i>
+                                                </span>
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">
+                                                        Request created by <span class="font-medium">{{ service_request.user.get_display_name() }}</span>
+                                                    </p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    {{ service_request.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                
+                                {% if service_request.status != 'initiated' %}
+                                <li>
+                                    <div class="relative pb-8">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                {% if service_request.status == 'accepted' %}
+                                                    <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                                        <i class="fas fa-check text-white text-xs"></i>
+                                                    </span>
+                                                {% elif service_request.status == 'cancelled' %}
+                                                    <span class="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center ring-8 ring-white">
+                                                        <i class="fas fa-times text-white text-xs"></i>
+                                                    </span>
+                                                {% else %}
+                                                    <span class="h-8 w-8 rounded-full bg-indigo-500 flex items-center justify-center ring-8 ring-white">
+                                                        <i class="fas fa-arrow-right text-white text-xs"></i>
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">
+                                                        Status updated to 
+                                                        <span class="font-medium">
+                                                            {% if service_request.status == 'accepted' %}Accepted
+                                                            {% elif service_request.status == 'in_progress' %}In Progress
+                                                            {% elif service_request.status == 'completed' %}Completed
+                                                            {% elif service_request.status == 'cancelled' %}Cancelled
+                                                            {% endif %}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    {{ service_request.updated_at.strftime('%b %d, %Y at %I:%M %p') if service_request.updated_at else service_request.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Panel -->
+            <div class="space-y-6">
+                <!-- Quick Actions -->
+                {% if service_request.status == 'initiated' %}
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Quick Actions</h3>
+                    </div>
+                    <div class="px-6 py-4 space-y-3">
+                        <form method="POST" action="{{ url_for('vendor.accept_request', request_id=service_request.request_id) }}">
+                            <button type="submit" class="btn btn-success w-full">
+                                <i class="fas fa-check mr-2"></i>
+                                Accept Request
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('vendor.reject_request', request_id=service_request.request_id) }}">
+                            <button type="submit" 
+                                    class="btn btn-danger w-full"
+                                    data-confirm="Are you sure you want to decline this request?">
+                                <i class="fas fa-times mr-2"></i>
+                                Decline Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Update Request -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Update Request</h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <form method="POST" action="{{ url_for('vendor.update_request', request_id=service_request.request_id) }}">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="space-y-4">
+                                <!-- Status -->
+                                <div>
+                                    {{ form.status.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.status(class="select-field mt-1") }}
+                                    {% if form.status.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.status.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Total Amount -->
+                                <div>
+                                    {{ form.total_amount.label(class="block text-sm font-medium text-gray-700") }}
+                                    <div class="mt-1 relative rounded-md shadow-sm">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <span class="text-gray-500 sm:text-sm">$</span>
+                                        </div>
+                                        {{ form.total_amount(class="input-field pl-7", placeholder="0.00") }}
+                                    </div>
+                                    {% if form.total_amount.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.total_amount.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Notes -->
+                                <div>
+                                    {{ form.notes.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.notes(class="textarea-field mt-1", rows="3", placeholder="Add notes for the customer...") }}
+                                    {% if form.notes.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.notes.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-full">
+                                    <i class="fas fa-save mr-2"></i>
+                                    Update Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Request Summary -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Summary</h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <dl class="space-y-3">
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Request ID</dt>
+                                <dd class="text-sm text-gray-900">#{{ service_request.request_id }}</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Created</dt>
+                                <dd class="text-sm text-gray-900">{{ service_request.created_at.strftime('%b %d, %Y') }}</dd>
+                            </div>
+                            {% if service_request.total_amount %}
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Amount</dt>
+                                <dd class="text-sm font-semibold text-green-600">${{ "%.2f"|format(service_request.total_amount) }}</dd>
+                            </div>
+                            {% endif %}
+                            {% if service_request.rating %}
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Rating</dt>
+                                <dd class="text-sm text-gray-900">
+                                    <div class="flex items-center">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-yellow-400' if i <= service_request.rating else 'text-gray-300' }}"></i>
+                                        {% endfor %}
+                                        <span class="ml-1">({{ service_request.rating }})</span>
+                                    </div>
+                                </dd>
+                            </div>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Confirmation for decline actions
+document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-confirm]')) {
+        const button = e.target.closest('[data-confirm]');
+        const message = button.getAttribute('data-confirm');
+        
+        if (!confirm(message)) {
+            e.preventDefault();
+        }
+    }
+});
+</script>
+{% endblock %}

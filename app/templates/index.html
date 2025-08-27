@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to Service Marketplace{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <!-- Hero Section -->
+    <section class="relative py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <!-- Navigation for unauthenticated users -->
+            <nav class="flex justify-between items-center mb-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-gray-900">
+                        <i class="fas fa-handshake text-blue-600 mr-2"></i>
+                        ServiceHub
+                    </h1>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="{{ url_for('auth.login') }}" 
+                       class="btn btn-outline">Sign In</a>
+                    <a href="{{ url_for('auth.choose_registration') }}" 
+                       class="btn btn-primary">Get Started</a>
+                </div>
+            </nav>
+
+            <!-- Hero Content -->
+            <div class="text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+                    Connect with 
+                    <span class="text-blue-600">Service Providers</span>
+                    Near You
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    Whether you're a service provider looking to grow your business or a customer 
+                    needing quality services, our platform connects you with the right people.
+                </p>
+                
+                <!-- CTA Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="{{ url_for('auth.register_user') }}" 
+                       class="btn btn-primary btn-lg w-full sm:w-auto">
+                        <i class="fas fa-search mr-2"></i>
+                        Find Services
+                    </a>
+                    <a href="{{ url_for('auth.register_vendor') }}" 
+                       class="btn btn-outline btn-lg w-full sm:w-auto">
+                        <i class="fas fa-briefcase mr-2"></i>
+                        Offer Services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">
+                    How It Works
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Simple steps to connect service providers with customers
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- For Customers -->
+                <div class="text-center p-8 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors">
+                    <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-search text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-4">Browse Services</h3>
+                    <p class="text-gray-600">
+                        Search and filter through verified service providers in your area. 
+                        Read reviews and compare ratings.
+                    </p>
+                </div>
+
+                <!-- For Vendors -->
+                <div class="text-center p-8 rounded-xl bg-green-50 hover:bg-green-100 transition-colors">
+                    <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-handshake text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-4">Connect & Book</h3>
+                    <p class="text-gray-600">
+                        Contact service providers directly, discuss your needs, 
+                        and book services at your convenience.
+                    </p>
+                </div>
+
+                <!-- Rating System -->
+                <div class="text-center p-8 rounded-xl bg-purple-50 hover:bg-purple-100 transition-colors">
+                    <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-star text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-4">Rate & Review</h3>
+                    <p class="text-gray-600">
+                        Share your experience and help build a trusted community 
+                        of quality service providers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">
+                    Popular Service Categories
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Find the services you need from trusted professionals
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                {% set categories = [
+                    ('fas fa-wrench', 'Plumbing', 'plumbing'),
+                    ('fas fa-bolt', 'Electrical', 'electrical'),
+                    ('fas fa-broom', 'Cleaning', 'cleaning'),
+                    ('fas fa-hammer', 'Carpentry', 'carpentry'),
+                    ('fas fa-paint-roller', 'Painting', 'painting'),
+                    ('fas fa-seedling', 'Gardening', 'gardening'),
+                    ('fas fa-laptop', 'Tech Support', 'tech'),
+                    ('fas fa-tools', 'Appliance Repair', 'appliance'),
+                    ('fas fa-truck', 'Moving', 'moving'),
+                    ('fas fa-graduation-cap', 'Tutoring', 'tutoring')
+                ] %}
+                
+                {% for icon, name, slug in categories %}
+                <div class="text-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow cursor-pointer">
+                    <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="{{ icon }} text-white"></i>
+                    </div>
+                    <h3 class="font-medium text-gray-900">{{ name }}</h3>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-blue-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold text-white mb-6">
+                Ready to Get Started?
+            </h2>
+            <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                Join thousands of service providers and customers who trust our platform
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('auth.register_user') }}" 
+                   class="btn btn-white btn-lg">
+                    Join as Customer
+                </a>
+                <a href="{{ url_for('auth.register_vendor') }}" 
+                   class="btn btn-outline-white btn-lg">
+                    Join as Service Provider
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

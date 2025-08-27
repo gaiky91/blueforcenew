@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Vendor Dashboard - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">
+                            Welcome back, {{ vendor_profile.business_name or current_user.username }}!
+                        </h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Here's what's happening with your business today.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <!-- Quick Actions -->
+                        <a href="{{ url_for('vendor.employees') }}" 
+                           class="btn btn-outline btn-sm">
+                            <i class="fas fa-users mr-1"></i>
+                            Manage Team
+                        </a>
+                        <a href="{{ url_for('vendor.profile') }}" 
+                           class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit mr-1"></i>
+                            Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Pending Requests -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-yellow-100 rounded-lg">
+                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Pending Requests</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.pending_requests }}</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{{ url_for('vendor.requests') }}?status=initiated" 
+                       class="text-sm text-yellow-600 hover:text-yellow-500 font-medium">
+                        View all pending <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Active Services -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-blue-100 rounded-lg">
+                        <i class="fas fa-tools text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Active Services</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.active_requests }}</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{{ url_for('vendor.requests') }}?status=in_progress" 
+                       class="text-sm text-blue-600 hover:text-blue-500 font-medium">
+                        Manage active <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Completed Services -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-green-100 rounded-lg">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Completed</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.completed_requests }}</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">
+                        This month
+                    </span>
+                </div>
+            </div>
+
+            <!-- Monthly Earnings -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-purple-100 rounded-lg">
+                        <i class="fas fa-dollar-sign text-purple-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Monthly Earnings</p>
+                        <p class="text-2xl font-bold text-gray-900">${{ "%.2f"|format(stats.monthly_earnings) }}</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-purple-600 font-medium">
+                        +12% from last month
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Recent Service Requests -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-medium text-gray-900">
+                                Recent Service Requests
+                            </h3>
+                            <a href="{{ url_for('vendor.requests') }}" 
+                               class="text-sm text-blue-600 hover:text-blue-500 font-medium">
+                                View all
+                            </a>
+                        </div>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        {% if recent_requests %}
+                            {% for request in recent_requests %}
+                            <div class="px-6 py-4 hover:bg-gray-50">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                    <span class="text-blue-600 text-sm font-medium">
+                                                        {{ request.user.username[0].upper() }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-gray-900">
+                                                    {{ request.user.username }}
+                                                </p>
+                                                <p class="text-sm text-gray-600 truncate" style="max-width: 300px;">
+                                                    {{ request.service_description }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 flex items-center space-x-4 text-xs text-gray-500">
+                                            <span>
+                                                <i class="fas fa-calendar mr-1"></i>
+                                                {{ request.created_at.strftime('%b %d, %Y') }}
+                                            </span>
+                                            {% if request.category %}
+                                                <span>
+                                                    <i class="fas fa-tag mr-1"></i>
+                                                    {{ request.category.category_name }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="badge badge-{{ 'warning' if request.status == 'initiated' else 'info' if request.status == 'accepted' else 'primary' if request.status == 'in_progress' else 'success' if request.status == 'completed' else 'secondary' }}">
+                                            {{ request.get_status_display() }}
+                                        </span>
+                                        <a href="{{ url_for('vendor.requests') }}#request-{{ request.request_id }}" 
+                                           class="text-blue-600 hover:text-blue-500">
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="px-6 py-12 text-center">
+                                <i class="fas fa-inbox text-gray-400 text-3xl mb-4"></i>
+                                <h3 class="text-lg font-medium text-gray-900 mb-2">No service requests yet</h3>
+                                <p class="text-gray-600 mb-4">
+                                    Start getting requests by completing your profile and adding your services.
+                                </p>
+                                <a href="{{ url_for('vendor.profile') }}" 
+                                   class="btn btn-primary btn-sm">
+                                    Complete Profile
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Overview -->
+            <div class="space-y-6">
+                <!-- Business Rating -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Business Rating</h3>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-gray-900 mb-2">
+                            {{ "%.1f"|format(stats.rating) }}
+                        </div>
+                        <div class="flex justify-center mb-2">
+                            {% for i in range(1, 6) %}
+                                {% if i <= stats.rating %}
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                {% else %}
+                                    <i class="fas fa-star text-gray-300"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="text-sm text-gray-600">
+                            Based on {{ stats.total_reviews }} review{{ 's' if stats.total_reviews != 1 else '' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Team Overview -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Your Team</h3>
+                        <a href="{{ url_for('vendor.employees') }}" 
+                           class="text-sm text-blue-600 hover:text-blue-500 font-medium">
+                            Manage
+                        </a>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-900 mb-2">
+                            {{ stats.total_employees }}
+                        </div>
+                        <p class="text-sm text-gray-600">
+                            Active employee{{ 's' if stats.total_employees != 1 else '' }}
+                        </p>
+                        <div class="mt-4">
+                            <a href="{{ url_for('vendor.employees') }}" 
+                               class="btn btn-outline btn-sm w-full">
+                                <i class="fas fa-user-plus mr-2"></i>
+                                Add Employee
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Status -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Business Status</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Profile Completion</span>
+                            <span class="text-sm font-medium text-gray-900">85%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: 85%"></div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mt-4">
+                            <span class="text-sm text-gray-600">Verification Status</span>
+                            {% if vendor_profile.is_verified %}
+                                <span class="badge badge-success">Verified</span>
+                            {% else %}
+                                <span class="badge badge-warning">Pending</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if not vendor_profile.is_verified %}
+                            <div class="mt-4">
+                                <p class="text-xs text-gray-500 mb-2">
+                                    Complete verification to increase customer trust
+                                </p>
+                                <a href="#" class="btn btn-outline btn-sm w-full">
+                                    <i class="fas fa-shield-alt mr-2"></i>
+                                    Start Verification
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <a href="{{ url_for('vendor.categories') }}" 
+                           class="flex items-center p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                            <div class="p-2 bg-green-100 rounded-lg mr-3">
+                                <i class="fas fa-tags text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">Manage Services</p>
+                                <p class="text-xs text-gray-600">Add or update your service categories</p>
+                            </div>
+                        </a>
+                        
+                        <a href="{{ url_for('vendor.requests') }}" 
+                           class="flex items-center p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                            <div class="p-2 bg-blue-100 rounded-lg mr-3">
+                                <i class="fas fa-clipboard-list text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">View Requests</p>
+                                <p class="text-xs text-gray-600">Manage all service requests</p>
+                            </div>
+                        </a>
+                        
+                        <a href="{{ url_for('vendor.employees') }}" 
+                           class="flex items-center p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                            <div class="p-2 bg-purple-100 rounded-lg mr-3">
+                                <i class="fas fa-users text-purple-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">Team Management</p>
+                                <p class="text-xs text-gray-600">Add and manage your employees</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh dashboard data every 5 minutes
+setInterval(() => {
+    // Refresh statistics without page reload
+    fetch('/vendor/dashboard/stats')
+        .then(response => response.json())
+        .then(data => {
+            // Update statistics if needed
+            console.log('Dashboard stats updated');
+        })
+        .catch(error => console.log('Error updating stats:', error));
+}, 300000); // 5 minutes
+
+// Add notification sound for new requests
+function checkNewRequests() {
+    const lastRequestCount = localStorage.getItem('lastRequestCount') || '0';
+    const currentCount = '{{ stats.pending_requests }}';
+    
+    if (parseInt(currentCount) > parseInt(lastRequestCount)) {
+        // Show notification for new request
+        ServiceHub.utils.showNotification('You have new service requests!', 'info', 10000);
+    }
+    
+    localStorage.setItem('lastRequestCount', currentCount);
+}
+
+document.addEventListener('DOMContentLoaded', checkNewRequests);
+</script>
+{% endblock %}

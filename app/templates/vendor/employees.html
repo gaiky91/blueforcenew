@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Management - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Employee Management</h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Manage your team members and their assignments.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <a href="{{ url_for('vendor.export_employees') }}" 
+                           class="btn btn-outline btn-sm">
+                            <i class="fas fa-download mr-1"></i>
+                            Export CSV
+                        </a>
+                        <a href="{{ url_for('vendor.add_employee') }}" 
+                           class="btn btn-primary btn-sm">
+                            <i class="fas fa-user-plus mr-1"></i>
+                            Add Employee
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-blue-100 rounded-lg">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total Employees</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.total_employees }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-green-100 rounded-lg">
+                        <i class="fas fa-user-check text-green-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Active Employees</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.active_employees }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-red-100 rounded-lg">
+                        <i class="fas fa-user-times text-red-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Inactive Employees</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.inactive_employees }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Search -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                    <div class="relative">
+                        <input type="text" name="search" value="{{ search }}" 
+                               placeholder="Search by name..."
+                               class="input-field">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select name="category" class="select-field">
+                        <option value="all" {% if category_filter == 'all' %}selected{% endif %}>All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.category_id }}" 
+                                    {% if category_filter == category.category_id|string %}selected{% endif %}>
+                                {{ category.category_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <select name="status" class="select-field">
+                        <option value="" {% if not status_filter %}selected{% endif %}>All Statuses</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-end space-x-2">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-filter mr-1"></i>
+                        Filter
+                    </button>
+                    <a href="{{ url_for('vendor.employees') }}" class="btn btn-outline btn-sm">
+                        <i class="fas fa-times mr-1"></i>
+                        Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Employee List -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            {% if employees.items %}
+                <!-- Bulk Actions -->
+                <div class="px-6 py-3 border-b border-gray-200 bg-gray-50 hidden" id="bulkActions">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-gray-700">
+                            <span id="selectedCount">0</span> employee(s) selected
+                        </span>
+                        <div class="flex space-x-2">
+                            <button onclick="bulkAction('activate')" 
+                                    class="btn btn-success btn-sm">
+                                <i class="fas fa-user-check mr-1"></i>
+                                Activate
+                            </button>
+                            <button onclick="bulkAction('deactivate')" 
+                                    class="btn btn-warning btn-sm">
+                                <i class="fas fa-user-times mr-1"></i>
+                                Deactivate
+                            </button>
+                            <button onclick="bulkAction('delete')" 
+                                    class="btn btn-danger btn-sm"
+                                    data-confirm="Are you sure you want to delete the selected employees?">
+                                <i class="fas fa-trash mr-1"></i>
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Header -->
+                <div class="px-6 py-3 border-b border-gray-200 bg-gray-50">
+                    <div class="grid grid-cols-12 gap-4 items-center text-sm font-medium text-gray-500 uppercase tracking-wider">
+                        <div class="col-span-1">
+                            <input type="checkbox" id="selectAll" 
+                                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        </div>
+                        <div class="col-span-3">Employee</div>
+                        <div class="col-span-2">Category</div>
+                        <div class="col-span-2">Contact</div>
+                        <div class="col-span-2">Status</div>
+                        <div class="col-span-2">Actions</div>
+                    </div>
+                </div>
+
+                <!-- Employee Rows -->
+                <div class="divide-y divide-gray-200">
+                    {% for employee in employees.items %}
+                    <div class="px-6 py-4 hover:bg-gray-50">
+                        <div class="grid grid-cols-12 gap-4 items-center">
+                            <!-- Checkbox -->
+                            <div class="col-span-1">
+                                <input type="checkbox" class="employee-checkbox h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" 
+                                       value="{{ employee.emp_id }}">
+                            </div>
+
+                            <!-- Employee Info -->
+                            <div class="col-span-3">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                            <span class="text-blue-600 font-medium">
+                                                {{ employee.emp_name[0].upper() }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="ml-3">
+                                        <p class="text-sm font-medium text-gray-900">
+                                            {{ employee.emp_name }}
+                                        </p>
+                                        <p class="text-xs text-gray-500">
+                                            ID: {{ employee.emp_id }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Category -->
+                            <div class="col-span-2">
+                                {% if employee.category %}
+                                    <span class="badge badge-info">
+                                        {{ employee.category.category_name }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-gray-400 text-sm">No Category</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Contact -->
+                            <div class="col-span-2">
+                                <div class="text-sm">
+                                    {% if employee.phone %}
+                                        <p class="text-gray-900">{{ employee.phone }}</p>
+                                    {% endif %}
+                                    {% if employee.email %}
+                                        <p class="text-gray-600">{{ employee.email }}</p>
+                                    {% endif %}
+                                    {% if not employee.phone and not employee.email %}
+                                        <span class="text-gray-400">No contact info</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-span-2">
+                                {% if employee.is_active %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-times-circle mr-1"></i>
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="col-span-2">
+                                <div class="flex items-center space-x-2">
+                                    <a href="{{ url_for('vendor.employee_detail', emp_id=employee.emp_id) }}" 
+                                       class="text-blue-600 hover:text-blue-500 text-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('vendor.edit_employee', emp_id=employee.emp_id) }}" 
+                                       class="text-green-600 hover:text-green-500 text-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" 
+                                          action="{{ url_for('vendor.toggle_employee_status', emp_id=employee.emp_id) }}" 
+                                          class="inline">
+                                        <button type="submit" 
+                                                class="text-yellow-600 hover:text-yellow-500 text-sm"
+                                                data-confirm="Are you sure you want to {{ 'deactivate' if employee.is_active else 'activate' }} this employee?">
+                                            <i class="fas fa-{{ 'pause' if employee.is_active else 'play' }}"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" 
+                                          action="{{ url_for('vendor.delete_employee', emp_id=employee.emp_id) }}" 
+                                          class="inline">
+                                        <button type="submit" 
+                                                class="text-red-600 hover:text-red-500 text-sm"
+                                                data-confirm="Are you sure you want to delete this employee?">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if employees.pages > 1 %}
+                <div class="px-6 py-3 border-t border-gray-200 bg-gray-50">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-700">
+                            Showing {{ employees.per_page * (employees.page - 1) + 1 }} to 
+                            {{ employees.per_page * employees.page if employees.page < employees.pages else employees.total }} 
+                            of {{ employees.total }} employees
+                        </div>
+                        <div class="flex space-x-1">
+                            {% if employees.has_prev %}
+                                <a href="{{ url_for('vendor.employees', page=employees.prev_num, search=search, category=category_filter, status=status_filter) }}" 
+                                   class="btn btn-outline btn-sm">Previous</a>
+                            {% endif %}
+                            
+                            {% for page_num in employees.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != employees.page %}
+                                        <a href="{{ url_for('vendor.employees', page=page_num, search=search, category=category_filter, status=status_filter) }}" 
+                                           class="btn btn-outline btn-sm">{{ page_num }}</a>
+                                    {% else %}
+                                        <span class="btn btn-primary btn-sm">{{ page_num }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="btn btn-outline btn-sm">...</span>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if employees.has_next %}
+                                <a href="{{ url_for('vendor.employees', page=employees.next_num, search=search, category=category_filter, status=status_filter) }}" 
+                                   class="btn btn-outline btn-sm">Next</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Empty State -->
+                <div class="px-6 py-12 text-center">
+                    <i class="fas fa-users text-gray-400 text-4xl mb-4"></i>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No employees found</h3>
+                    {% if search or category_filter or status_filter %}
+                        <p class="text-gray-600 mb-4">
+                            No employees match your current filters. Try adjusting your search criteria.
+                        </p>
+                        <a href="{{ url_for('vendor.employees') }}" 
+                           class="btn btn-outline btn-sm">
+                            Clear Filters
+                        </a>
+                    {% else %}
+                        <p class="text-gray-600 mb-4">
+                            Start building your team by adding your first employee.
+                        </p>
+                        <a href="{{ url_for('vendor.add_employee') }}" 
+                           class="btn btn-primary btn-sm">
+                            <i class="fas fa-user-plus mr-2"></i>
+                            Add First Employee
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Bulk actions functionality
+const selectAllCheckbox = document.getElementById('selectAll');
+const employeeCheckboxes = document.querySelectorAll('.employee-checkbox');
+const bulkActionsDiv = document.getElementById('bulkActions');
+const selectedCountSpan = document.getElementById('selectedCount');
+
+// Select all functionality
+selectAllCheckbox?.addEventListener('change', function() {
+    employeeCheckboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+    updateBulkActions();
+});
+
+// Individual checkbox change
+employeeCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', updateBulkActions);
+});
+
+function updateBulkActions() {
+    const selectedCheckboxes = document.querySelectorAll('.employee-checkbox:checked');
+    const selectedCount = selectedCheckboxes.length;
+    
+    if (selectedCount > 0) {
+        bulkActionsDiv.classList.remove('hidden');
+        selectedCountSpan.textContent = selectedCount;
+    } else {
+        bulkActionsDiv.classList.add('hidden');
+    }
+    
+    // Update select all checkbox state
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = selectedCount === employeeCheckboxes.length;
+        selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < employeeCheckboxes.length;
+    }
+}
+
+// Bulk action function
+async function bulkAction(action) {
+    const selectedCheckboxes = document.querySelectorAll('.employee-checkbox:checked');
+    const employeeIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+    
+    if (employeeIds.length === 0) {
+        ServiceHub.utils.showNotification('Please select employees first', 'warning');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/vendor/api/employees/bulk-action', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': ServiceHub.api.getCSRFToken()
+            },
+            body: JSON.stringify({
+                action: action,
+                employee_ids: employeeIds
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            ServiceHub.utils.showNotification(data.message, 'success');
+            location.reload(); // Refresh page to show changes
+        } else {
+            ServiceHub.utils.showNotification(data.error || 'Action failed', 'error');
+        }
+    } catch (error) {
+        ServiceHub.utils.showNotification('Network error occurred', 'error');
+    }
+}
+
+// Auto-submit form on filter change
+document.querySelectorAll('select[name="category"], select[name="status"]').forEach(select => {
+    select.addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+</script>
+{% endblock %}

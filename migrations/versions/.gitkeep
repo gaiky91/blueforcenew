@@ -1,0 +1,2 @@
+# This file ensures the versions directory exists for Flask-Migrate
+# Database migration files will be stored here.

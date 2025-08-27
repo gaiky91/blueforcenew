@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">My Profile</h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Manage your account settings and personal information.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Profile Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-user-circle text-blue-600 mr-2"></i>
+                            Personal Information
+                        </h3>
+                    </div>
+                    <div class="px-6 py-6">
+                        <form method="POST" action="{{ url_for('user.update_profile') }}">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="space-y-6">
+                                <!-- Username -->
+                                <div>
+                                    {{ form.username.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.username(class="input-field mt-1") }}
+                                    {% if form.username.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.username.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        This is how your name will appear to service providers.
+                                    </p>
+                                </div>
+                                
+                                <!-- Email -->
+                                <div>
+                                    {{ form.email.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.email(class="input-field mt-1") }}
+                                    {% if form.email.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.email.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        We'll use this email for important notifications about your bookings.
+                                    </p>
+                                </div>
+                                
+                                <!-- Phone -->
+                                <div>
+                                    {{ form.phone.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.phone(class="input-field mt-1", placeholder="(555) 123-4567") }}
+                                    {% if form.phone.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.phone.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Service providers may use this number to contact you about your requests.
+                                    </p>
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <div class="pt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save mr-2"></i>
+                                        Update Profile
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Statistics & Actions -->
+            <div class="space-y-6">
+                <!-- Profile Statistics -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-chart-bar text-purple-600 mr-2"></i>
+                            Your Activity
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-gray-500">Total Requests</span>
+                                <span class="text-sm text-gray-900">{{ profile_stats.total_requests }}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-gray-500">Completed Services</span>
+                                <span class="text-sm text-gray-900">{{ profile_stats.completed_requests }}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-gray-500">Total Spent</span>
+                                <span class="text-sm font-semibold text-green-600">
+                                    ${{ "%.2f"|format(profile_stats.total_spent) }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-gray-500">Member Since</span>
+                                <span class="text-sm text-gray-900">{{ current_user.created_at.strftime('%B %Y') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Favorite Categories -->
+                {% if profile_stats.favorite_categories %}
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-heart text-red-600 mr-2"></i>
+                            Favorite Services
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-2">
+                            {% for category in profile_stats.favorite_categories %}
+                                <div class="flex items-center p-2 bg-red-50 rounded">
+                                    <i class="fas fa-heart text-red-600 mr-2"></i>
+                                    <span class="text-sm text-gray-900">{{ category }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3">
+                            Based on your most requested service types.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Account Actions -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-cog text-gray-600 mr-2"></i>
+                            Account Actions
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4 space-y-3">
+                        <a href="{{ url_for('user.bookings') }}" 
+                           class="btn btn-outline btn-sm w-full">
+                            <i class="fas fa-calendar-check mr-2"></i>
+                            View My Bookings
+                        </a>
+                        <a href="{{ url_for('user.browse') }}" 
+                           class="btn btn-outline btn-sm w-full">
+                            <i class="fas fa-search mr-2"></i>
+                            Browse Services
+                        </a>
+                        <a href="{{ url_for('auth.change_password') }}" 
+                           class="btn btn-outline btn-sm w-full">
+                            <i class="fas fa-key mr-2"></i>
+                            Change Password
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Account Information -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                            Account Information
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm font-medium text-gray-500">Account Type</span>
+                                <span class="text-sm text-gray-900">Customer</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm font-medium text-gray-500">Account Status</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    Active
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm font-medium text-gray-500">User ID</span>
+                                <span class="text-sm text-gray-900">#{{ current_user.user_id }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help & Support -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-question-circle text-blue-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-blue-800">Need Help?</h4>
+                            <div class="mt-2 text-sm text-blue-700">
+                                <p class="mb-2">Have questions about using ServiceHub?</p>
+                                <div class="space-y-1">
+                                    <a href="#" class="block text-blue-600 hover:text-blue-500">
+                                        <i class="fas fa-book mr-1"></i>
+                                        Help Center
+                                    </a>
+                                    <a href="#" class="block text-blue-600 hover:text-blue-500">
+                                        <i class="fas fa-envelope mr-1"></i>
+                                        Contact Support
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="bg-white rounded-lg shadow border-red-200">
+                    <div class="px-6 py-4 border-b border-red-200">
+                        <h3 class="text-lg font-medium text-red-900 flex items-center">
+                            <i class="fas fa-exclamation-triangle text-red-600 mr-2"></i>
+                            Danger Zone
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="rounded-md bg-red-50 p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-exclamation-triangle text-red-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-red-800">
+                                        Deactivate Account
+                                    </h3>
+                                    <div class="mt-2 text-sm text-red-700">
+                                        <p>
+                                            Once you deactivate your account, you will lose access to your booking history 
+                                            and won't be able to use our services.
+                                        </p>
+                                    </div>
+                                    <div class="mt-4">
+                                        <form method="POST" action="{{ url_for('user.deactivate_profile') }}" class="inline">
+                                            <button type="submit" 
+                                                    class="btn btn-danger btn-sm"
+                                                    data-confirm="Are you sure you want to deactivate your account? This action will log you out and disable your access to ServiceHub.">
+                                                <i class="fas fa-user-times mr-2"></i>
+                                                Deactivate Account
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Confirmation for dangerous actions
+document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-confirm]')) {
+        const button = e.target.closest('[data-confirm]');
+        const message = button.getAttribute('data-confirm');
+        
+        if (!confirm(message)) {
+            e.preventDefault();
+        }
+    }
+});
+
+// Auto-save draft (future enhancement)
+let profileFormChanged = false;
+const form = document.querySelector('form');
+const inputs = form.querySelectorAll('input, textarea, select');
+
+inputs.forEach(input => {
+    input.addEventListener('change', () => {
+        profileFormChanged = true;
+    });
+});
+
+// Warn user about unsaved changes
+window.addEventListener('beforeunload', function(e) {
+    if (profileFormChanged) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+// Reset flag when form is submitted
+form.addEventListener('submit', () => {
+    profileFormChanged = false;
+});
+
+// Phone number formatting
+const phoneInput = document.querySelector('input[name="phone"]');
+if (phoneInput) {
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 6) {
+            value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+        } else if (value.length >= 3) {
+            value = value.replace(/(\d{3})(\d{0,3})/, '($1) $2');
+        }
+        e.target.value = value;
+    });
+}
+</script>
+{% endblock %}

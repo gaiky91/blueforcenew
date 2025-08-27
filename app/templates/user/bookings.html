@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">My Bookings</h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Track and manage your service requests.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <span class="flex items-center">
+                                <span class="w-3 h-3 bg-yellow-400 rounded-full mr-1"></span>
+                                {{ stats.pending }} Pending
+                            </span>
+                            <span class="flex items-center">
+                                <span class="w-3 h-3 bg-blue-500 rounded-full mr-1"></span>
+                                {{ stats.active }} Active
+                            </span>
+                            <span class="flex items-center">
+                                <span class="w-3 h-3 bg-green-500 rounded-full mr-1"></span>
+                                {{ stats.completed }} Completed
+                            </span>
+                        </div>
+                        <a href="{{ url_for('user.browse') }}" 
+                           class="btn btn-primary">
+                            <i class="fas fa-plus mr-2"></i>
+                            Book New Service
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Filters -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="px-6 py-4">
+                <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Status Filter -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select name="status" class="select-field">
+                            <option value="">All Statuses</option>
+                            <option value="initiated" {{ 'selected' if current_filters.status == 'initiated' }}>Pending</option>
+                            <option value="accepted" {{ 'selected' if current_filters.status == 'accepted' }}>Accepted</option>
+                            <option value="in_progress" {{ 'selected' if current_filters.status == 'in_progress' }}>In Progress</option>
+                            <option value="completed" {{ 'selected' if current_filters.status == 'completed' }}>Completed</option>
+                            <option value="cancelled" {{ 'selected' if current_filters.status == 'cancelled' }}>Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                        <select name="category" class="select-field">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.category_id }}" 
+                                        {{ 'selected' if current_filters.category == category.category_id|string }}>
+                                    {{ category.category_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Filter Actions -->
+                    <div class="md:col-span-2 flex items-end space-x-2">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fas fa-filter mr-1"></i>
+                            Filter
+                        </button>
+                        <a href="{{ url_for('user.bookings') }}" class="btn btn-outline btn-sm">
+                            <i class="fas fa-times mr-1"></i>
+                            Clear
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bookings List -->
+        <div class="bg-white rounded-lg shadow">
+            {% if bookings.items %}
+                <div class="divide-y divide-gray-200">
+                    {% for booking in bookings.items %}
+                    <div class="px-6 py-4 hover:bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-4">
+                                    <!-- Status Badge -->
+                                    <div class="flex-shrink-0">
+                                        {% set status_styles = {
+                                            'initiated': 'bg-yellow-100 text-yellow-800',
+                                            'accepted': 'bg-blue-100 text-blue-800',
+                                            'in_progress': 'bg-indigo-100 text-indigo-800',
+                                            'completed': 'bg-green-100 text-green-800',
+                                            'cancelled': 'bg-red-100 text-red-800'
+                                        } %}
+                                        <span class="badge {{ status_styles.get(booking.status, 'bg-gray-100 text-gray-800') }}">
+                                            {% if booking.status == 'initiated' %}
+                                                <i class="fas fa-clock mr-1"></i>Pending
+                                            {% elif booking.status == 'accepted' %}
+                                                <i class="fas fa-check mr-1"></i>Accepted
+                                            {% elif booking.status == 'in_progress' %}
+                                                <i class="fas fa-play mr-1"></i>In Progress
+                                            {% elif booking.status == 'completed' %}
+                                                <i class="fas fa-check-circle mr-1"></i>Completed
+                                            {% elif booking.status == 'cancelled' %}
+                                                <i class="fas fa-times-circle mr-1"></i>Cancelled
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Booking Info -->
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2">
+                                            <h4 class="text-sm font-medium text-gray-900">
+                                                {{ booking.vendor.business_name }}
+                                            </h4>
+                                            <span class="text-sm text-gray-500">•</span>
+                                            <span class="text-sm text-gray-600">
+                                                {{ booking.category.category_name if booking.category else 'General Service' }}
+                                            </span>
+                                            <span class="text-sm text-gray-500">•</span>
+                                            <span class="text-sm text-gray-500">
+                                                #{{ booking.request_id }}
+                                            </span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mt-1 line-clamp-2">
+                                            {{ booking.service_description[:100] }}{% if booking.service_description|length > 100 %}...{% endif %}
+                                        </p>
+                                        <div class="flex items-center space-x-4 mt-2">
+                                            <span class="text-sm text-gray-500">
+                                                <i class="fas fa-calendar mr-1"></i>
+                                                {{ booking.created_at.strftime('%b %d, %Y') }}
+                                            </span>
+                                            {% if booking.requested_date %}
+                                                <span class="text-sm text-gray-500">
+                                                    <i class="fas fa-clock mr-1"></i>
+                                                    Requested: {{ booking.requested_date.strftime('%b %d') }}
+                                                    {% if booking.requested_time %}
+                                                        at {{ booking.requested_time.strftime('%I:%M %p') }}
+                                                    {% endif %}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Booking Actions -->
+                            <div class="flex items-center space-x-2">
+                                <!-- Amount -->
+                                {% if booking.total_amount %}
+                                    <span class="text-lg font-semibold text-green-600">
+                                        ${{ "%.2f"|format(booking.total_amount) }}
+                                    </span>
+                                {% endif %}
+                                
+                                <!-- Rating (if completed) -->
+                                {% if booking.status == 'completed' and booking.rating %}
+                                    <div class="flex items-center space-x-1">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-yellow-400' if i <= booking.rating else 'text-gray-300' }} text-sm"></i>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Quick Actions -->
+                                {% if booking.status == 'initiated' %}
+                                    <form method="POST" 
+                                          action="{{ url_for('user.cancel_booking', request_id=booking.request_id) }}" 
+                                          class="inline">
+                                        <button type="submit" 
+                                                class="btn btn-outline btn-sm text-red-600 border-red-300 hover:bg-red-50"
+                                                data-confirm="Are you sure you want to cancel this booking?"
+                                                title="Cancel Booking">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                
+                                {% if booking.status == 'completed' and not booking.rating %}
+                                    <a href="{{ url_for('user.booking_detail', request_id=booking.request_id) }}#review" 
+                                       class="btn btn-outline btn-sm text-yellow-600 border-yellow-300 hover:bg-yellow-50"
+                                       title="Rate Service">
+                                        <i class="fas fa-star"></i>
+                                    </a>
+                                {% endif %}
+                                
+                                <!-- View Details -->
+                                <a href="{{ url_for('user.booking_detail', request_id=booking.request_id) }}" 
+                                   class="btn btn-outline btn-sm"
+                                   title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if bookings.pages > 1 %}
+                <div class="px-6 py-4 border-t border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-700">
+                            Showing {{ ((bookings.page - 1) * bookings.per_page) + 1 }} 
+                            to {{ bookings.page * bookings.per_page if bookings.page < bookings.pages else bookings.total }} 
+                            of {{ bookings.total }} bookings
+                        </div>
+                        
+                        <div class="flex space-x-1">
+                            {% if bookings.has_prev %}
+                                <a href="{{ url_for('user.bookings', page=bookings.prev_num, **current_filters) }}" 
+                                   class="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50">
+                                    Previous
+                                </a>
+                            {% endif %}
+                            
+                            {% for page_num in bookings.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != bookings.page %}
+                                        <a href="{{ url_for('user.bookings', page=page_num, **current_filters) }}" 
+                                           class="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50">
+                                            {{ page_num }}
+                                        </a>
+                                    {% else %}
+                                        <span class="px-3 py-2 text-sm bg-blue-600 text-white border border-blue-600 rounded-md">
+                                            {{ page_num }}
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="px-3 py-2 text-sm text-gray-500">…</span>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if bookings.has_next %}
+                                <a href="{{ url_for('user.bookings', page=bookings.next_num, **current_filters) }}" 
+                                   class="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50">
+                                    Next
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <!-- Empty State -->
+                <div class="px-6 py-12 text-center">
+                    <i class="fas fa-calendar-check text-gray-400 text-4xl mb-4"></i>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No bookings yet</h3>
+                    {% if current_filters.status or current_filters.category %}
+                        <p class="text-gray-600 mb-4">
+                            No bookings match your current filters. Try adjusting your search criteria.
+                        </p>
+                        <a href="{{ url_for('user.bookings') }}" class="btn btn-outline">
+                            <i class="fas fa-times mr-2"></i>
+                            Clear Filters
+                        </a>
+                    {% else %}
+                        <p class="text-gray-600 mb-4">
+                            You haven't booked any services yet. Start by browsing available services.
+                        </p>
+                        <a href="{{ url_for('user.browse') }}" class="btn btn-primary">
+                            <i class="fas fa-search mr-2"></i>
+                            Browse Services
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh bookings every 30 seconds
+setInterval(() => {
+    // Only refresh if no modals are open and user is still on the page
+    if (!document.hidden && !document.querySelector('.modal:not(.hidden)')) {
+        // Preserve current filters and refresh
+        window.location.reload();
+    }
+}, 30000);
+
+// Confirmation for cancel actions
+document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-confirm]')) {
+        const button = e.target.closest('[data-confirm]');
+        const message = button.getAttribute('data-confirm');
+        
+        if (!confirm(message)) {
+            e.preventDefault();
+        }
+    }
+});
+
+// Auto-submit form on filter change
+document.querySelectorAll('select[name="status"], select[name="category"]').forEach(select => {
+    select.addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Add Employee - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <div class="flex items-center mb-4">
+                <a href="{{ url_for('vendor.employees') }}" 
+                   class="text-gray-600 hover:text-gray-900 mr-4">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Add New Employee</h1>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Add a team member to help manage your services.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Employee Form -->
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <form method="POST" class="validate-form">
+                {{ form.hidden_tag() }}
+                
+                <!-- Form Header -->
+                <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                    <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                        <i class="fas fa-user-plus text-blue-600 mr-2"></i>
+                        Employee Information
+                    </h3>
+                </div>
+
+                <div class="px-6 py-6 space-y-6">
+                    <!-- Employee Name -->
+                    <div>
+                        {{ form.emp_name.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                        <div class="relative">
+                            {{ form.emp_name(class="input-field", placeholder="Enter employee's full name") }}
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                        </div>
+                        {% if form.emp_name.errors %}
+                            <div class="mt-1">
+                                {% for error in form.emp_name.errors %}
+                                    <p class="text-sm text-red-600">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">
+                            Full name as it should appear on work orders
+                        </p>
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        {{ form.category_id.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                        <div class="relative">
+                            {{ form.category_id(class="select-field") }}
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-tags text-gray-400"></i>
+                            </div>
+                        </div>
+                        {% if form.category_id.errors %}
+                            <div class="mt-1">
+                                {% for error in form.category_id.errors %}
+                                    <p class="text-sm text-red-600">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">
+                            Primary service category this employee specializes in
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Phone -->
+                        <div>
+                            {{ form.phone.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                            <div class="relative">
+                                {{ form.phone(class="input-field", placeholder="(555) 123-4567") }}
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-phone text-gray-400"></i>
+                                </div>
+                            </div>
+                            {% if form.phone.errors %}
+                                <div class="mt-1">
+                                    {% for error in form.phone.errors %}
+                                        <p class="text-sm text-red-600">{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-xs text-gray-500">
+                                Contact number for work coordination
+                            </p>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            {{ form.email.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                            <div class="relative">
+                                {{ form.email(class="input-field", placeholder="employee@example.com") }}
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-envelope text-gray-400"></i>
+                                </div>
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="mt-1">
+                                    {% for error in form.email.errors %}
+                                        <p class="text-sm text-red-600">{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-xs text-gray-500">
+                                Email for work updates and notifications
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-blue-800">Employee Access</h4>
+                                <p class="text-sm text-blue-700 mt-1">
+                                    Employees added here are for internal management only. They won't have access to the system 
+                                    but will be assigned to service requests for tracking purposes.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+                    <div class="flex items-center justify-between">
+                        <a href="{{ url_for('vendor.employees') }}" 
+                           class="btn btn-outline">
+                            <i class="fas fa-times mr-2"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" 
+                                class="btn btn-primary">
+                            <i class="fas fa-user-plus mr-2"></i>
+                            Add Employee
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Help Section -->
+        <div class="mt-8 bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                <i class="fas fa-question-circle text-green-600 mr-2"></i>
+                Employee Management Tips
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-2">Best Practices</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            Keep employee information up to date
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            Assign specific categories to specialists
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            Provide reliable contact information
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-2">What's Next?</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fas fa-arrow-right text-blue-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            Assign employees to service requests
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-arrow-right text-blue-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            Track work completion and performance
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-arrow-right text-blue-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            Update employee status as needed
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation enhancement
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.validate-form');
+    const nameField = document.getElementById('{{ form.emp_name.id }}');
+    const phoneField = document.getElementById('{{ form.phone.id }}');
+    const emailField = document.getElementById('{{ form.email.id }}');
+
+    // Real-time name validation
+    nameField?.addEventListener('input', function() {
+        const value = this.value.trim();
+        if (value.length < 2) {
+            this.classList.add('input-error');
+        } else {
+            this.classList.remove('input-error');
+        }
+    });
+
+    // Phone formatting
+    phoneField?.addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length >= 6) {
+            value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+        } else if (value.length >= 3) {
+            value = value.replace(/(\d{3})(\d{0,3})/, '($1) $2');
+        }
+        this.value = value;
+    });
+
+    // Email validation
+    emailField?.addEventListener('blur', function() {
+        const value = this.value.trim();
+        if (value && !ServiceHub.utils.isValidEmail(value)) {
+            this.classList.add('input-error');
+        } else {
+            this.classList.remove('input-error');
+        }
+    });
+});
+</script>
+{% endblock %}

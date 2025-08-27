@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Your Account Type - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <i class="fas fa-handshake text-blue-600 text-5xl mb-6"></i>
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-4">
+                Join ServiceHub
+            </h2>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Choose how you'd like to use our platform. You can always switch or add roles later.
+            </p>
+        </div>
+
+        <!-- Account Type Cards -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <!-- Customer Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover:shadow-2xl transition-shadow border-2 border-transparent hover:border-blue-200">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-search text-blue-600 text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">
+                        I'm looking for services
+                    </h3>
+                    <p class="text-gray-600 mb-8 text-lg">
+                        Find trusted service providers in your area for home maintenance, 
+                        repairs, cleaning, and more.
+                    </p>
+                    
+                    <!-- Features List -->
+                    <ul class="text-left space-y-3 mb-8">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Browse verified service providers</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Read reviews and ratings</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Book services easily</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Track service progress</span>
+                        </li>
+                    </ul>
+
+                    <a href="{{ url_for('auth.register_user') }}" 
+                       class="btn btn-primary btn-lg w-full">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Sign Up as Customer
+                    </a>
+                    
+                    <p class="mt-4 text-sm text-gray-500">
+                        Free to join • No setup fees
+                    </p>
+                </div>
+            </div>
+
+            <!-- Service Provider Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover:shadow-2xl transition-shadow border-2 border-transparent hover:border-green-200">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-briefcase text-green-600 text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">
+                        I provide services
+                    </h3>
+                    <p class="text-gray-600 mb-8 text-lg">
+                        Grow your business by connecting with customers who need your 
+                        expertise and services.
+                    </p>
+                    
+                    <!-- Features List -->
+                    <ul class="text-left space-y-3 mb-8">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Manage your business profile</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Receive service requests</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Manage your team</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">Build your reputation</span>
+                        </li>
+                    </ul>
+
+                    <a href="{{ url_for('auth.register_vendor') }}" 
+                       class="btn btn-success btn-lg w-full">
+                        <i class="fas fa-store mr-2"></i>
+                        Sign Up as Service Provider
+                    </a>
+                    
+                    <p class="mt-4 text-sm text-gray-500">
+                        Free to join • Grow your business
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Already Have Account -->
+        <div class="text-center mt-12">
+            <p class="text-lg text-gray-600">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}" 
+                   class="font-medium text-blue-600 hover:text-blue-500 ml-1">
+                    Sign in here
+                </a>
+            </p>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="mt-16 max-w-3xl mx-auto">
+            <h3 class="text-2xl font-bold text-gray-900 text-center mb-8">
+                Frequently Asked Questions
+            </h3>
+            
+            <div class="space-y-6">
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h4 class="font-semibold text-gray-900 mb-2">
+                        Can I switch between account types later?
+                    </h4>
+                    <p class="text-gray-600">
+                        Yes! You can always contact our support team to add additional roles 
+                        to your account or make changes to your account type.
+                    </p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h4 class="font-semibold text-gray-900 mb-2">
+                        Is it free to join?
+                    </h4>
+                    <p class="text-gray-600">
+                        Yes, joining ServiceHub is completely free for both customers and 
+                        service providers. We only charge a small commission on completed services.
+                    </p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h4 class="font-semibold text-gray-900 mb-2">
+                        How do I get verified as a service provider?
+                    </h4>
+                    <p class="text-gray-600">
+                        After registration, our team will review your business information and 
+                        may request additional documentation to verify your credentials.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

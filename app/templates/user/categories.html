@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Service Categories - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Service Categories</h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Explore all available service categories and find the perfect provider for your needs.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <a href="{{ url_for('user.browse') }}" 
+                           class="btn btn-outline btn-sm">
+                            <i class="fas fa-arrow-left mr-1"></i>
+                            Back to Browse
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Categories Grid -->
+        {% if categories_with_counts %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for category, vendor_count in categories_with_counts %}
+                <div class="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
+                    <div class="p-6">
+                        <!-- Category Icon -->
+                        <div class="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mx-auto mb-4">
+                            <i class="fas fa-{{ 
+                                'hammer' if 'repair' in category.category_name.lower() or 'maintenance' in category.category_name.lower()
+                                else 'home' if 'home' in category.category_name.lower() or 'house' in category.category_name.lower()
+                                else 'car' if 'auto' in category.category_name.lower() or 'vehicle' in category.category_name.lower()
+                                else 'laptop' if 'tech' in category.category_name.lower() or 'computer' in category.category_name.lower()
+                                else 'cut' if 'beauty' in category.category_name.lower() or 'salon' in category.category_name.lower()
+                                else 'utensils' if 'food' in category.category_name.lower() or 'catering' in category.category_name.lower()
+                                else 'paint-brush' if 'design' in category.category_name.lower() or 'art' in category.category_name.lower()
+                                else 'graduation-cap' if 'education' in category.category_name.lower() or 'tutoring' in category.category_name.lower()
+                                else 'heartbeat' if 'health' in category.category_name.lower() or 'medical' in category.category_name.lower()
+                                else 'briefcase' if 'business' in category.category_name.lower() or 'consulting' in category.category_name.lower()
+                                else 'tools'
+                            }} text-white text-2xl"></i>
+                        </div>
+
+                        <!-- Category Info -->
+                        <div class="text-center">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                                {{ category.category_name }}
+                            </h3>
+                            
+                            {% if category.description %}
+                            <p class="text-gray-600 text-sm mb-4 line-clamp-3">
+                                {{ category.description }}
+                            </p>
+                            {% endif %}
+
+                            <!-- Provider Count -->
+                            <div class="flex items-center justify-center text-sm text-gray-500 mb-4">
+                                <i class="fas fa-users mr-1"></i>
+                                <span>{{ vendor_count }} {{ 'Provider' if vendor_count == 1 else 'Providers' }}</span>
+                            </div>
+
+                            <!-- Action Button -->
+                            <a href="{{ url_for('user.browse', category=category.category_id) }}" 
+                               class="btn btn-primary btn-sm w-full">
+                                <i class="fas fa-search mr-1"></i>
+                                Browse {{ category.category_name }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-12">
+                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-tags text-gray-400 text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No Categories Available</h3>
+                <p class="text-gray-600 mb-6">
+                    No service categories are currently available. Please check back later.
+                </p>
+                <a href="{{ url_for('user.dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-home mr-1"></i>
+                    Go to Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Category Quick Stats -->
+{% if categories_with_counts %}
+<div class="bg-white border-t">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="text-center">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                    <div class="text-2xl font-bold text-blue-600">{{ categories_with_counts|length }}</div>
+                    <div class="text-sm text-gray-600">Categories</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-green-600">
+                        {{ categories_with_counts|sum(attribute='1') }}
+                    </div>
+                    <div class="text-sm text-gray-600">Total Providers</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-purple-600">
+                        {{ "%.1f"|format(categories_with_counts|sum(attribute='1') / categories_with_counts|length) if categories_with_counts else 0 }}
+                    </div>
+                    <div class="text-sm text-gray-600">Avg per Category</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-orange-600">
+                        {{ categories_with_counts|max(attribute='1')|last if categories_with_counts else 0 }}
+                    </div>
+                    <div class="text-sm text-gray-600">Most Popular</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

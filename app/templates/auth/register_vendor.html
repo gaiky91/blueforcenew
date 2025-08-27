@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Register as Service Provider - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-center mb-4">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-store text-green-600 text-2xl"></i>
+                </div>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                Join as Service Provider
+            </h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Start growing your business by connecting with customers who need your services
+            </p>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="bg-white shadow-2xl rounded-2xl overflow-hidden">
+            <form method="POST" class="validate-form">
+                {{ form.hidden_tag() }}
+                
+                <!-- Progress Steps -->
+                <div class="bg-gray-50 px-8 py-4 border-b">
+                    <div class="flex items-center justify-center space-x-4">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                                1
+                            </div>
+                            <span class="ml-2 text-sm font-medium text-green-600">Account Info</span>
+                        </div>
+                        <div class="w-8 h-px bg-gray-300"></div>
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                                2
+                            </div>
+                            <span class="ml-2 text-sm font-medium text-green-600">Business Details</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8 p-8">
+                    <!-- Left Column: Account Information -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-user-circle text-blue-600 mr-2"></i>
+                                Account Information
+                            </h3>
+                            
+                            <!-- Username -->
+                            <div class="mb-4">
+                                {{ form.username.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.username(class="input-field", placeholder="Enter your username") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-user text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if form.username.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.username.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-4">
+                                {{ form.email.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.email(class="input-field", placeholder="your.email@example.com") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-envelope text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if form.email.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.email.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="mb-4">
+                                {{ form.phone.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.phone(class="input-field", placeholder="(555) 123-4567") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-phone text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if form.phone.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.phone.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Password -->
+                            <div class="mb-4">
+                                {{ form.password.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.password(class="input-field", placeholder="Enter a strong password") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-lock text-gray-400"></i>
+                                    </div>
+                                    <button type="button" 
+                                            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                            onclick="togglePassword('{{ form.password.id }}', 'toggleIcon1')">
+                                        <i class="fas fa-eye text-gray-400 hover:text-gray-600" id="toggleIcon1"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">
+                                    Password must be at least 8 characters long
+                                </div>
+                                {% if form.password.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.password.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="mb-4">
+                                {{ form.password2.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.password2(class="input-field", placeholder="Confirm your password") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-lock text-gray-400"></i>
+                                    </div>
+                                    <button type="button" 
+                                            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                            onclick="togglePassword('{{ form.password2.id }}', 'toggleIcon2')">
+                                        <i class="fas fa-eye text-gray-400 hover:text-gray-600" id="toggleIcon2"></i>
+                                    </button>
+                                </div>
+                                {% if form.password2.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.password2.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Business Information -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-building text-green-600 mr-2"></i>
+                                Business Information
+                            </h3>
+                            
+                            <!-- Business Name -->
+                            <div class="mb-4">
+                                {{ form.business_name.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.business_name(class="input-field", placeholder="Your Business Name") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-store text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if form.business_name.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.business_name.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Primary Category -->
+                            <div class="mb-4">
+                                {{ form.primary_category_id.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                <div class="relative">
+                                    {{ form.primary_category_id(class="select-field") }}
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-tags text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">
+                                    Choose your main service category
+                                </div>
+                                {% if form.primary_category_id.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.primary_category_id.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Business Description -->
+                            <div class="mb-4">
+                                {{ form.business_description.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                {{ form.business_description(class="textarea-field", rows="4", placeholder="Describe your business and services...") }}
+                                <div class="mt-1 text-xs text-gray-500">
+                                    Tell customers about your experience and what makes you unique
+                                </div>
+                                {% if form.business_description.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.business_description.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Business Address -->
+                            <div class="mb-4">
+                                {{ form.business_address.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                {{ form.business_address(class="textarea-field", rows="3", placeholder="Your business address or service area...") }}
+                                <div class="mt-1 text-xs text-gray-500">
+                                    Where do you provide services?
+                                </div>
+                                {% if form.business_address.errors %}
+                                    <div class="mt-1">
+                                        {% for error in form.business_address.errors %}
+                                            <p class="text-sm text-red-600">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terms and Submit -->
+                <div class="bg-gray-50 px-8 py-6 border-t">
+                    <div class="mb-4">
+                        <label class="flex items-start">
+                            <input type="checkbox" required 
+                                   class="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                            <span class="ml-2 text-sm text-gray-600">
+                                I agree to the 
+                                <a href="{{ url_for('main.terms') }}" target="_blank" 
+                                   class="text-green-600 hover:text-green-500 font-medium">Terms of Service</a>
+                                and 
+                                <a href="{{ url_for('main.privacy') }}" target="_blank" 
+                                   class="text-green-600 hover:text-green-500 font-medium">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-between items-center">
+                        <a href="{{ url_for('auth.choose_registration') }}" 
+                           class="text-gray-600 hover:text-gray-900 text-sm font-medium">
+                            <i class="fas fa-arrow-left mr-1"></i>
+                            Back to account type selection
+                        </a>
+                        
+                        <button type="submit" 
+                                class="btn btn-success btn-lg w-full sm:w-auto">
+                            <i class="fas fa-user-plus mr-2"></i>
+                            Create Service Provider Account
+                        </button>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <p class="text-sm text-gray-600">
+                            Already have an account?
+                            <a href="{{ url_for('auth.login') }}" 
+                               class="font-medium text-green-600 hover:text-green-500 ml-1">
+                                Sign in here
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="mt-12 grid md:grid-cols-3 gap-6">
+            <div class="text-center p-6 bg-white rounded-lg shadow-md">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-users text-green-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Reach More Customers</h3>
+                <p class="text-gray-600 text-sm">
+                    Connect with customers actively looking for your services
+                </p>
+            </div>
+            
+            <div class="text-center p-6 bg-white rounded-lg shadow-md">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-chart-line text-blue-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Grow Your Business</h3>
+                <p class="text-gray-600 text-sm">
+                    Manage your team, track requests, and build your reputation
+                </p>
+            </div>
+            
+            <div class="text-center p-6 bg-white rounded-lg shadow-md">
+                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-star text-purple-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Build Trust</h3>
+                <p class="text-gray-600 text-sm">
+                    Collect reviews and ratings to showcase your quality work
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(fieldId, iconId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(iconId);
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fas fa-eye-slash text-gray-400 hover:text-gray-600';
+    } else {
+        field.type = 'password';
+        icon.className = 'fas fa-eye text-gray-400 hover:text-gray-600';
+    }
+}
+
+// Real-time password strength indicator
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordField = document.getElementById('{{ form.password.id }}');
+    if (passwordField) {
+        passwordField.addEventListener('input', function() {
+            // Add password strength indicator logic here if needed
+        });
+    }
+});
+</script>
+{% endblock %}

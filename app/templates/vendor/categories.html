@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Service Categories - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Service Categories</h1>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Manage the services you offer to customers.
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="openModal('suggestCategoryModal')" 
+                                class="btn btn-outline btn-sm">
+                            <i class="fas fa-plus mr-1"></i>
+                            Suggest Category
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Current Categories -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-list text-blue-600 mr-2"></i>
+                            Your Service Categories
+                        </h3>
+                    </div>
+                    
+                    {% if vendor_categories %}
+                        <div class="divide-y divide-gray-200">
+                            {% for vendor_category in vendor_categories %}
+                            <div class="px-6 py-4 hover:bg-gray-50">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex-shrink-0">
+                                            {% if vendor_category.category_id == vendor_profile.primary_category_id %}
+                                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-star text-yellow-600"></i>
+                                                </div>
+                                            {% else %}
+                                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-tag text-blue-600"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2">
+                                                <h4 class="text-sm font-medium text-gray-900">
+                                                    {{ vendor_category.category.category_name }}
+                                                </h4>
+                                                {% if vendor_category.category_id == vendor_profile.primary_category_id %}
+                                                    <span class="badge badge-warning">
+                                                        <i class="fas fa-star mr-1"></i>
+                                                        Primary
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            {% if vendor_category.category.description %}
+                                                <p class="text-sm text-gray-600 mt-1">
+                                                    {{ vendor_category.category.description }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        {% if vendor_category.category_id != vendor_profile.primary_category_id %}
+                                            <form method="POST" 
+                                                  action="{{ url_for('vendor.set_primary_category', category_id=vendor_category.category_id) }}" 
+                                                  class="inline">
+                                                <button type="submit" 
+                                                        class="text-yellow-600 hover:text-yellow-500 text-sm"
+                                                        title="Set as primary">
+                                                    <i class="fas fa-star"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        {% if vendor_category.category_id != vendor_profile.primary_category_id %}
+                                            <form method="POST" 
+                                                  action="{{ url_for('vendor.remove_category', category_id=vendor_category.category_id) }}" 
+                                                  class="inline">
+                                                <button type="submit" 
+                                                        class="text-red-600 hover:text-red-500 text-sm"
+                                                        data-confirm="Are you sure you want to remove this service category?"
+                                                        title="Remove category">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="px-6 py-12 text-center">
+                            <i class="fas fa-tags text-gray-400 text-4xl mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">No service categories yet</h3>
+                            <p class="text-gray-600 mb-4">
+                                Add service categories to let customers know what services you provide.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Add Category Section -->
+            <div class="space-y-6">
+                <!-- Add Existing Category -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-plus text-green-600 mr-2"></i>
+                            Add Service Category
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        {% if available_categories %}
+                            <form method="POST" action="{{ url_for('vendor.add_category') }}">
+                                {{ add_category_form.hidden_tag() }}
+                                
+                                <div class="mb-4">
+                                    {{ add_category_form.category_ids.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                                    {{ add_category_form.category_ids(class="select-field") }}
+                                    {% if add_category_form.category_ids.errors %}
+                                        <div class="mt-1">
+                                            {% for error in add_category_form.category_ids.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-sm w-full">
+                                    <i class="fas fa-plus mr-1"></i>
+                                    Add Category
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-check-circle text-green-500 text-2xl mb-2"></i>
+                                <p class="text-sm text-gray-600">
+                                    You've added all available categories!
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Suggest a new category if you need one that's not listed.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Category Performance -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-chart-bar text-purple-600 mr-2"></i>
+                            Category Performance
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div id="categoryStats" class="space-y-3">
+                            <!-- Will be populated by JavaScript -->
+                            <div class="text-center py-4">
+                                <div class="spinner mx-auto"></div>
+                                <p class="text-sm text-gray-500 mt-2">Loading statistics...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Section -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-lightbulb text-blue-500"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-blue-800">Tips</h4>
+                            <ul class="text-sm text-blue-700 mt-1 space-y-1">
+                                <li>• Add all services you can provide</li>
+                                <li>• Set your best service as primary</li>
+                                <li>• Suggest new categories if needed</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Suggest Category Modal -->
+<div id="suggestCategoryModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+        
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <form method="POST" action="{{ url_for('vendor.suggest_category') }}">
+                {{ new_category_form.hidden_tag() }}
+                
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <i class="fas fa-plus text-green-600"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left flex-1">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                                Suggest New Category
+                            </h3>
+                            <div class="mt-4 space-y-4">
+                                <div>
+                                    {{ new_category_form.category_name.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ new_category_form.category_name(class="input-field mt-1", placeholder="e.g., Home Automation") }}
+                                </div>
+                                <div>
+                                    {{ new_category_form.description.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ new_category_form.description(class="textarea-field mt-1", rows="3", placeholder="Describe what services this category includes...") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="submit" 
+                            class="w-full inline-flex justify-center btn btn-primary sm:ml-3 sm:w-auto">
+                        <i class="fas fa-plus mr-2"></i>
+                        Suggest Category
+                    </button>
+                    <button type="button" 
+                            onclick="closeModal('suggestCategoryModal')"
+                            class="mt-3 w-full inline-flex justify-center btn btn-outline sm:mt-0 sm:w-auto">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Modal functions
+function openModal(modalId) {
+    document.getElementById(modalId).classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('bg-opacity-75')) {
+        const modals = document.querySelectorAll('[id$="Modal"]');
+        modals.forEach(modal => {
+            if (!modal.classList.contains('hidden')) {
+                closeModal(modal.id);
+            }
+        });
+    }
+});
+
+// Load category statistics
+async function loadCategoryStats() {
+    try {
+        const response = await fetch('/vendor/api/categories/stats');
+        const stats = await response.json();
+        
+        const container = document.getElementById('categoryStats');
+        
+        if (stats.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-chart-bar text-gray-400 text-2xl mb-2"></i>
+                    <p class="text-sm text-gray-500">No statistics available yet</p>
+                    <p class="text-xs text-gray-400">Statistics will show after you receive service requests</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = stats.map(stat => `
+            <div class="flex items-center justify-between py-2">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">${stat.category_name}</p>
+                    <p class="text-xs text-gray-500">${stat.request_count} requests</p>
+                </div>
+                <div class="text-right">
+                    <div class="flex items-center">
+                        <span class="text-yellow-400 mr-1">★</span>
+                        <span class="text-sm font-medium">${stat.avg_rating.toFixed(1)}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+    } catch (error) {
+        console.error('Error loading category stats:', error);
+        document.getElementById('categoryStats').innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-exclamation-triangle text-red-500 text-2xl mb-2"></i>
+                <p class="text-sm text-red-600">Failed to load statistics</p>
+            </div>
+        `;
+    }
+}
+
+// Load stats when page loads
+document.addEventListener('DOMContentLoaded', loadCategoryStats);
+
+// Auto-refresh stats every 5 minutes
+setInterval(loadCategoryStats, 300000);
+</script>
+{% endblock %}

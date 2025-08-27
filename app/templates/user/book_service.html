@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Book Service - {{ vendor.business_name }} - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <a href="{{ url_for('user.vendor_profile', vendor_id=vendor.vendor_id) }}" 
+                           class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </a>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Book Service</h1>
+                            <p class="mt-1 text-sm text-gray-600">
+                                Request a service from {{ vendor.business_name }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Booking Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-calendar-plus text-blue-600 mr-2"></i>
+                            Service Request Details
+                        </h3>
+                    </div>
+                    <div class="px-6 py-6">
+                        <form method="POST" action="{{ url_for('user.submit_booking', vendor_id=vendor.vendor_id) }}">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="space-y-6">
+                                <!-- Service Category -->
+                                <div>
+                                    {{ form.category_id.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.category_id(class="select-field mt-1") }}
+                                    {% if form.category_id.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.category_id.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Select the type of service you need.
+                                    </p>
+                                </div>
+                                
+                                <!-- Service Description -->
+                                <div>
+                                    {{ form.service_description.label(class="block text-sm font-medium text-gray-700") }}
+                                    {{ form.service_description(class="textarea-field mt-1", rows="4", placeholder="Please describe your service requirements in detail...") }}
+                                    {% if form.service_description.errors %}
+                                        <div class="mt-1">
+                                            {% for error in form.service_description.errors %}
+                                                <p class="text-sm text-red-600">{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Provide as much detail as possible to help the vendor understand your needs.
+                                    </p>
+                                </div>
+                                
+                                <!-- Preferred Date and Time -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        {{ form.requested_date.label(class="block text-sm font-medium text-gray-700") }}
+                                        {{ form.requested_date(class="input-field mt-1") }}
+                                        {% if form.requested_date.errors %}
+                                            <div class="mt-1">
+                                                {% for error in form.requested_date.errors %}
+                                                    <p class="text-sm text-red-600">{{ error }}</p>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        {{ form.requested_time.label(class="block text-sm font-medium text-gray-700") }}
+                                        {{ form.requested_time(class="input-field mt-1") }}
+                                        {% if form.requested_time.errors %}
+                                            <div class="mt-1">
+                                                {% for error in form.requested_time.errors %}
+                                                    <p class="text-sm text-red-600">{{ error }}</p>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 -mt-2">
+                                    These are your preferred date and time. The vendor may suggest alternatives.
+                                </p>
+                                
+                                <!-- Important Information -->
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                    <div class="flex">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-info-circle text-blue-400"></i>
+                                        </div>
+                                        <div class="ml-3">
+                                            <h4 class="text-sm font-medium text-blue-800">What happens next?</h4>
+                                            <div class="mt-2 text-sm text-blue-700">
+                                                <ul class="space-y-1">
+                                                    <li>• Your request will be sent to {{ vendor.business_name }}</li>
+                                                    <li>• They will review and respond within 24 hours</li>
+                                                    <li>• You'll receive notifications about status updates</li>
+                                                    <li>• You can track progress in your bookings</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <div class="pt-4">
+                                    <button type="submit" class="btn btn-primary w-full">
+                                        <i class="fas fa-paper-plane mr-2"></i>
+                                        Submit Service Request
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vendor Information Sidebar -->
+            <div class="space-y-6">
+                <!-- Vendor Card -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-store text-purple-600 mr-2"></i>
+                            Service Provider
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-store text-purple-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900">{{ vendor.business_name }}</h4>
+                                <div class="flex items-center mt-1">
+                                    <div class="flex items-center">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-yellow-400' if i <= (vendor.rating or 0) else 'text-gray-300' }} text-sm"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="ml-2 text-sm text-gray-600">
+                                        {{ "%.1f"|format(vendor.rating or 0) }} ({{ vendor.total_reviews }})
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if vendor.business_description %}
+                            <p class="text-sm text-gray-600 mb-4">
+                                {{ vendor.business_description[:100] }}{% if vendor.business_description|length > 100 %}...{% endif %}
+                            </p>
+                        {% endif %}
+                        
+                        <div class="space-y-2">
+                            {% if vendor.user.phone %}
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-phone mr-2"></i>
+                                    <span>{{ vendor.user.phone }}</span>
+                                </div>
+                            {% endif %}
+                            {% if vendor.business_address %}
+                                <div class="flex items-start text-sm text-gray-600">
+                                    <i class="fas fa-map-marker-alt mr-2 mt-1"></i>
+                                    <span>{{ vendor.business_address }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Services -->
+                {% if vendor_categories %}
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-tags text-green-600 mr-2"></i>
+                            Available Services
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-2">
+                            {% for vc in vendor_categories %}
+                                <div class="flex items-center p-2 bg-gray-50 rounded">
+                                    <i class="fas fa-tag text-green-600 mr-2"></i>
+                                    <span class="text-sm text-gray-900">{{ vc.category_name }}</span>
+                                    {% if vc.category_id == vendor.primary_category_id %}
+                                        <span class="ml-auto text-xs text-yellow-600 font-medium">Primary</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Contact Information -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-question-circle text-orange-600 mr-2"></i>
+                            Need Help?
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-3">
+                            <p class="text-sm text-gray-600">
+                                Have questions about this service? You can:
+                            </p>
+                            <div class="space-y-2">
+                                {% if vendor.user.email %}
+                                    <a href="mailto:{{ vendor.user.email }}" 
+                                       class="flex items-center text-sm text-blue-600 hover:text-blue-500">
+                                        <i class="fas fa-envelope mr-2"></i>
+                                        Send an email
+                                    </a>
+                                {% endif %}
+                                {% if vendor.user.phone %}
+                                    <a href="tel:{{ vendor.user.phone }}" 
+                                       class="flex items-center text-sm text-blue-600 hover:text-blue-500">
+                                        <i class="fas fa-phone mr-2"></i>
+                                        Call directly
+                                    </a>
+                                {% endif %}
+                                <a href="{{ url_for('user.vendor_profile', vendor_id=vendor.vendor_id) }}" 
+                                   class="flex items-center text-sm text-blue-600 hover:text-blue-500">
+                                    <i class="fas fa-user mr-2"></i>
+                                    View full profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Tips -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-lightbulb text-yellow-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-yellow-800">Booking Tips</h4>
+                            <div class="mt-2 text-sm text-yellow-700">
+                                <ul class="space-y-1">
+                                    <li>• Be specific about your requirements</li>
+                                    <li>• Include any special instructions</li>
+                                    <li>• Mention your budget if relevant</li>
+                                    <li>• Provide multiple time options</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Set minimum date to today
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.querySelector('input[name="requested_date"]');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+    }
+});
+
+// Character counter for description
+const descriptionField = document.querySelector('textarea[name="service_description"]');
+if (descriptionField) {
+    const maxLength = 1000;
+    const counter = document.createElement('div');
+    counter.className = 'text-sm text-gray-500 mt-1';
+    counter.textContent = `0 / ${maxLength} characters`;
+    descriptionField.parentNode.appendChild(counter);
+    
+    descriptionField.addEventListener('input', function() {
+        const length = this.value.length;
+        counter.textContent = `${length} / ${maxLength} characters`;
+        
+        if (length > maxLength * 0.9) {
+            counter.className = 'text-sm text-yellow-600 mt-1';
+        } else if (length > maxLength * 0.8) {
+            counter.className = 'text-sm text-orange-600 mt-1';
+        } else {
+            counter.className = 'text-sm text-gray-500 mt-1';
+        }
+    });
+}
+</script>
+{% endblock %}

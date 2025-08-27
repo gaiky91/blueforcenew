@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}Booking #{{ booking.request_id }} - ServiceHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Page Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <a href="{{ url_for('user.bookings') }}" 
+                           class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </a>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">
+                                Booking #{{ booking.request_id }}
+                            </h1>
+                            <p class="mt-1 text-sm text-gray-600">
+                                {{ booking.category.category_name if booking.category else 'General Service' }} • {{ booking.vendor.business_name }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        {% set status_styles = {
+                            'initiated': 'bg-yellow-100 text-yellow-800',
+                            'accepted': 'bg-blue-100 text-blue-800',
+                            'in_progress': 'bg-indigo-100 text-indigo-800',
+                            'completed': 'bg-green-100 text-green-800',
+                            'cancelled': 'bg-red-100 text-red-800'
+                        } %}
+                        <span class="badge badge-lg {{ status_styles.get(booking.status, 'bg-gray-100 text-gray-800') }}">
+                            {% if booking.status == 'initiated' %}
+                                <i class="fas fa-clock mr-2"></i>Pending
+                            {% elif booking.status == 'accepted' %}
+                                <i class="fas fa-check mr-2"></i>Accepted
+                            {% elif booking.status == 'in_progress' %}
+                                <i class="fas fa-play mr-2"></i>In Progress
+                            {% elif booking.status == 'completed' %}
+                                <i class="fas fa-check-circle mr-2"></i>Completed
+                            {% elif booking.status == 'cancelled' %}
+                                <i class="fas fa-times-circle mr-2"></i>Cancelled
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Service Details -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-clipboard-list text-blue-600 mr-2"></i>
+                            Service Details
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Service Category</label>
+                                <p class="mt-1 text-sm text-gray-900">
+                                    {{ booking.category.category_name if booking.category else 'General Service' }}
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Description</label>
+                                <div class="mt-1 text-sm text-gray-900 bg-gray-50 rounded-lg p-4">
+                                    {{ booking.service_description }}
+                                </div>
+                            </div>
+                            {% if booking.requested_date %}
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Requested Date</label>
+                                    <p class="mt-1 text-sm text-gray-900">
+                                        {{ booking.requested_date.strftime('%A, %B %d, %Y') }}
+                                    </p>
+                                </div>
+                                {% if booking.requested_time %}
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Requested Time</label>
+                                    <p class="mt-1 text-sm text-gray-900">
+                                        {{ booking.requested_time.strftime('%I:%M %p') }}
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vendor Information -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-store text-purple-600 mr-2"></i>
+                            Service Provider
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-store text-purple-600 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg font-medium text-gray-900">{{ booking.vendor.business_name }}</h4>
+                                <div class="flex items-center mt-1">
+                                    <div class="flex items-center">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-yellow-400' if i <= (booking.vendor.rating or 0) else 'text-gray-300' }}"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="ml-2 text-gray-600">
+                                        {{ "%.1f"|format(booking.vendor.rating or 0) }} ({{ booking.vendor.total_reviews }} reviews)
+                                    </span>
+                                </div>
+                                <div class="mt-2 space-y-1">
+                                    {% if booking.vendor.user.phone %}
+                                        <div class="flex items-center text-sm text-gray-600">
+                                            <i class="fas fa-phone mr-2"></i>
+                                            <a href="tel:{{ booking.vendor.user.phone }}" 
+                                               class="text-blue-600 hover:text-blue-500">
+                                                {{ booking.vendor.user.phone }}
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                    {% if booking.vendor.user.email %}
+                                        <div class="flex items-center text-sm text-gray-600">
+                                            <i class="fas fa-envelope mr-2"></i>
+                                            <a href="mailto:{{ booking.vendor.user.email }}" 
+                                               class="text-blue-600 hover:text-blue-500">
+                                                {{ booking.vendor.user.email }}
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('user.vendor_profile', vendor_id=booking.vendor.vendor_id) }}" 
+                                   class="btn btn-outline btn-sm">
+                                    <i class="fas fa-eye mr-1"></i>
+                                    View Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vendor Notes -->
+                {% if booking.vendor_notes %}
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-comment text-indigo-600 mr-2"></i>
+                            Vendor Notes
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="text-sm text-gray-900 bg-indigo-50 rounded-lg p-4">
+                            {{ booking.vendor_notes }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Timeline -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-history text-green-600 mr-2"></i>
+                            Booking Timeline
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="flow-root">
+                            <ul class="-mb-8">
+                                <li>
+                                    <div class="relative pb-8">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
+                                                    <i class="fas fa-plus text-white text-xs"></i>
+                                                </span>
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">
+                                                        Service request created
+                                                    </p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    {{ booking.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                
+                                {% if booking.status != 'initiated' %}
+                                <li>
+                                    <div class="relative pb-8">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                {% if booking.status == 'accepted' or booking.status == 'in_progress' or booking.status == 'completed' %}
+                                                    <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                                        <i class="fas fa-check text-white text-xs"></i>
+                                                    </span>
+                                                {% elif booking.status == 'cancelled' %}
+                                                    <span class="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center ring-8 ring-white">
+                                                        <i class="fas fa-times text-white text-xs"></i>
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">
+                                                        Request {{ 'accepted' if booking.status in ['accepted', 'in_progress', 'completed'] else 'cancelled' }} by vendor
+                                                    </p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    {{ booking.updated_at.strftime('%b %d, %Y at %I:%M %p') if booking.updated_at else booking.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                {% endif %}
+                                
+                                {% if booking.status == 'in_progress' or booking.status == 'completed' %}
+                                <li>
+                                    <div class="relative pb-8">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                <span class="h-8 w-8 rounded-full bg-indigo-500 flex items-center justify-center ring-8 ring-white">
+                                                    <i class="fas fa-play text-white text-xs"></i>
+                                                </span>
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">
+                                                        Service work started
+                                                    </p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    {{ booking.updated_at.strftime('%b %d, %Y at %I:%M %p') if booking.updated_at else booking.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                {% endif %}
+                                
+                                {% if booking.status == 'completed' %}
+                                <li>
+                                    <div class="relative">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                <span class="h-8 w-8 rounded-full bg-green-600 flex items-center justify-center ring-8 ring-white">
+                                                    <i class="fas fa-check-circle text-white text-xs"></i>
+                                                </span>
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">
+                                                        Service completed
+                                                    </p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    {{ booking.updated_at.strftime('%b %d, %Y at %I:%M %p') if booking.updated_at else booking.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Section -->
+                {% if booking.status == 'completed' %}
+                <div id="review" class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center">
+                            <i class="fas fa-star text-yellow-600 mr-2"></i>
+                            {% if booking.rating %}Your Review{% else %}Rate This Service{% endif %}
+                        </h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        {% if booking.rating %}
+                            <!-- Existing Review -->
+                            <div class="flex items-start space-x-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <span class="text-sm font-medium text-blue-600">
+                                        {{ current_user.username[0].upper() }}
+                                    </span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2">
+                                        <p class="text-sm font-medium text-gray-900">{{ current_user.get_display_name() }}</p>
+                                        <div class="flex items-center">
+                                            {% for i in range(1, 6) %}
+                                                <i class="fas fa-star {{ 'text-yellow-400' if i <= booking.rating else 'text-gray-300' }} text-sm"></i>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% if booking.review_text %}
+                                        <p class="text-sm text-gray-700 mt-2">{{ booking.review_text }}</p>
+                                    {% endif %}
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        Reviewed on {{ booking.updated_at.strftime('%B %d, %Y') if booking.updated_at else booking.created_at.strftime('%B %d, %Y') }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- Review Form -->
+                            <form method="POST" action="{{ url_for('user.submit_review', request_id=booking.request_id) }}">
+                                {{ review_form.hidden_tag() }}
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        {{ review_form.rating.label(class="block text-sm font-medium text-gray-700") }}
+                                        {{ review_form.rating(class="select-field mt-1") }}
+                                        {% if review_form.rating.errors %}
+                                            <div class="mt-1">
+                                                {% for error in review_form.rating.errors %}
+                                                    <p class="text-sm text-red-600">{{ error }}</p>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div>
+                                        {{ review_form.review_text.label(class="block text-sm font-medium text-gray-700") }}
+                                        {{ review_form.review_text(class="textarea-field mt-1", rows="3", placeholder="Share your experience with other customers...") }}
+                                        {% if review_form.review_text.errors %}
+                                            <div class="mt-1">
+                                                {% for error in review_form.review_text.errors %}
+                                                    <p class="text-sm text-red-600">{{ error }}</p>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-star mr-2"></i>
+                                        Submit Review
+                                    </button>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Actions -->
+                {% if booking.status == 'initiated' %}
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Quick Actions</h3>
+                    </div>
+                    <div class="px-6 py-4 space-y-3">
+                        <a href="{{ url_for('user.booking_detail', request_id=booking.request_id) }}#update" 
+                           class="btn btn-outline btn-sm w-full">
+                            <i class="fas fa-edit mr-2"></i>
+                            Update Request
+                        </a>
+                        <form method="POST" action="{{ url_for('user.cancel_booking', request_id=booking.request_id) }}">
+                            <button type="submit" 
+                                    class="btn btn-danger btn-sm w-full"
+                                    data-confirm="Are you sure you want to cancel this booking?">
+                                <i class="fas fa-times mr-2"></i>
+                                Cancel Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Booking Summary -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Booking Summary</h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <dl class="space-y-3">
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Booking ID</dt>
+                                <dd class="text-sm text-gray-900">#{{ booking.request_id }}</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Created</dt>
+                                <dd class="text-sm text-gray-900">{{ booking.created_at.strftime('%b %d, %Y') }}</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Status</dt>
+                                <dd class="text-sm text-gray-900">{{ booking.status.title() }}</dd>
+                            </div>
+                            {% if booking.total_amount %}
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Amount</dt>
+                                <dd class="text-sm font-semibold text-green-600">${{ "%.2f"|format(booking.total_amount) }}</dd>
+                            </div>
+                            {% endif %}
+                            {% if booking.rating %}
+                            <div class="flex justify-between">
+                                <dt class="text-sm font-medium text-gray-500">Your Rating</dt>
+                                <dd class="text-sm text-gray-900">
+                                    <div class="flex items-center">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-yellow-400' if i <= booking.rating else 'text-gray-300' }}"></i>
+                                        {% endfor %}
+                                        <span class="ml-1">({{ booking.rating }})</span>
+                                    </div>
+                                </dd>
+                            </div>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Contact Vendor -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-phone text-blue-500"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-blue-800">Need to contact the vendor?</h4>
+                            <div class="mt-2 space-y-2">
+                                {% if booking.vendor.user.phone %}
+                                    <a href="tel:{{ booking.vendor.user.phone }}" 
+                                       class="block text-sm text-blue-700 hover:text-blue-600">
+                                        <i class="fas fa-phone mr-1"></i>
+                                        Call {{ booking.vendor.user.phone }}
+                                    </a>
+                                {% endif %}
+                                {% if booking.vendor.user.email %}
+                                    <a href="mailto:{{ booking.vendor.user.email }}" 
+                                       class="block text-sm text-blue-700 hover:text-blue-600">
+                                        <i class="fas fa-envelope mr-1"></i>
+                                        Send Email
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Confirmation for cancel actions
+document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-confirm]')) {
+        const button = e.target.closest('[data-confirm]');
+        const message = button.getAttribute('data-confirm');
+        
+        if (!confirm(message)) {
+            e.preventDefault();
+        }
+    }
+});
+</script>
+{% endblock %}
