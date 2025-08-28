@@ -8,6 +8,7 @@ from app import db
 from app.models.user import User
 from app.models.vendor import VendorProfile, VendorCategory
 from app.models.category import Category
+from app.models.employee import Employee
 from app.models.service_request import ServiceRequest
 from app.forms.user_forms import SearchForm
 from app.utils.auth import user_required
@@ -220,8 +221,11 @@ def vendor_profile(vendor_id):
         ServiceRequest.rating.isnot(None)
     ).order_by(ServiceRequest.updated_at.desc()).limit(5).all()
     
-    # Get vendor's employees
-    employees = vendor.employees.filter_by(is_active=True).all()
+    # Get vendor's employees - use proper query to filter active employees
+    employees = Employee.query.filter_by(
+        vendor_id=vendor_id,
+        is_active=True
+    ).all()
     
     # Calculate rating distribution
     rating_distribution = db.session.query(

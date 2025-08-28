@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Vendor Management{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Vendor Management</h1>
+                    <p class="mt-1 text-sm text-gray-600">Manage and verify vendor accounts</p>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="{{ url_for('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                    </a>
+                    <a href="{{ url_for('admin.export_vendors') }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                        <i class="fas fa-download mr-2"></i>Export Vendors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Filters -->
+        <div class="bg-white shadow rounded-lg p-6 mb-6">
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div>
+                    <label for="search" class="block text-sm font-medium text-gray-700">Search</label>
+                    <input type="text" name="search" id="search" value="{{ search }}" 
+                           placeholder="Business name, username, or email..." 
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700">Verification Status</label>
+                    <select name="status" id="status" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Vendors</option>
+                        <option value="verified" {% if status == 'verified' %}selected{% endif %}>Verified</option>
+                        <option value="unverified" {% if status == 'unverified' %}selected{% endif %}>Unverified</option>
+                        <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
+                    <select name="category" id="category" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.category_id }}" {% if selected_category == category.category_id %}selected{% endif %}>
+                            {{ category.category_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                        <i class="fas fa-search mr-2"></i>Filter
+                    </button>
+                </div>
+                <div class="flex items-end">
+                    <button type="button" onclick="toggleBulkActions()" class="w-full bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700">
+                        <i class="fas fa-tasks mr-2"></i>Bulk Actions
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bulk Actions Panel (Hidden by default) -->
+        <div id="bulk-actions" class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 hidden">
+            <form method="POST" action="{{ url_for('admin.bulk_verify_vendors') }}">
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm font-medium text-blue-900">Selected vendors:</span>
+                    <select name="action" class="border-blue-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <option value="verify">Verify Selected</option>
+                        <option value="unverify">Unverify Selected</option>
+                    </select>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                        Apply Action
+                    </button>
+                    <button type="button" onclick="toggleBulkActions()" class="text-blue-600 hover:text-blue-800">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Vendors Table -->
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">
+                    Vendors ({{ vendors.total }} total)
+                </h3>
+            </div>
+            
+            {% if vendors.items %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left">
+                                <input type="checkbox" id="select-all" onchange="toggleAllCheckboxes(this)">
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Business</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Verification</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for vendor in vendors.items %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" name="vendor_ids" value="{{ vendor.vendor_id }}" class="vendor-checkbox">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                            <i class="fas fa-store text-green-600"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">{{ vendor.business_name or 'Unnamed Business' }}</div>
+                                        <div class="text-sm text-gray-500">{{ vendor.user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ vendor.user.email }}</div>
+                                <div class="text-sm text-gray-500">{{ vendor.user.phone or 'No phone' }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex flex-col space-y-1">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        {% if vendor.is_verified %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                        {% if vendor.is_verified %}Verified{% else %}Unverified{% endif %}
+                                    </span>
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        {% if vendor.user.is_active %}bg-blue-100 text-blue-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {% if vendor.user.is_active %}Active{% else %}Inactive{% endif %}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="text-sm text-gray-900">
+                                        {% if vendor.rating %}
+                                            {{ "%.1f"|format(vendor.rating) }}
+                                            <i class="fas fa-star text-yellow-400 ml-1"></i>
+                                        {% else %}
+                                            No rating
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="text-xs text-gray-500">{{ vendor.total_reviews }} reviews</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ moment(vendor.created_at).format('MMM DD, YYYY') }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a href="{{ url_for('admin.vendor_detail', vendor_id=vendor.vendor_id) }}" 
+                                   class="text-blue-600 hover:text-blue-900 mr-3">View</a>
+                                <form method="POST" action="{{ url_for('admin.verify_vendor', vendor_id=vendor.vendor_id) }}" class="inline">
+                                    <button type="submit" class="text-green-600 hover:text-green-900 mr-3">
+                                        {% if vendor.is_verified %}Unverify{% else %}Verify{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if vendors.pages > 1 %}
+            <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    {% if vendors.has_prev %}
+                    <a href="{{ url_for('admin.vendors', page=vendors.prev_num, search=search, status=status, category=selected_category) }}" 
+                       class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</a>
+                    {% endif %}
+                    {% if vendors.has_next %}
+                    <a href="{{ url_for('admin.vendors', page=vendors.next_num, search=search, status=status, category=selected_category) }}" 
+                       class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</a>
+                    {% endif %}
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            Showing {{ (vendors.page - 1) * vendors.per_page + 1 }} to 
+                            {{ min(vendors.page * vendors.per_page, vendors.total) }} of {{ vendors.total }} results
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                            {% if vendors.has_prev %}
+                            <a href="{{ url_for('admin.vendors', page=vendors.prev_num, search=search, status=status, category=selected_category) }}" 
+                               class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                            {% endif %}
+                            
+                            {% for page_num in vendors.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != vendors.page %}
+                                    <a href="{{ url_for('admin.vendors', page=page_num, search=search, status=status, category=selected_category) }}" 
+                                       class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                        {{ page_num }}
+                                    </a>
+                                    {% else %}
+                                    <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-50 text-sm font-medium text-blue-600">
+                                        {{ page_num }}
+                                    </span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                    ...
+                                </span>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if vendors.has_next %}
+                            <a href="{{ url_for('admin.vendors', page=vendors.next_num, search=search, status=status, category=selected_category) }}" 
+                               class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-store text-gray-400 text-4xl mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No vendors found</h3>
+                <p class="text-gray-500">Try adjusting your search criteria.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleBulkActions() {
+    const bulkActions = document.getElementById('bulk-actions');
+    bulkActions.classList.toggle('hidden');
+}
+
+function toggleAllCheckboxes(source) {
+    const checkboxes = document.querySelectorAll('.vendor-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = source.checked;
+    });
+}
+</script>
+{% endblock %}

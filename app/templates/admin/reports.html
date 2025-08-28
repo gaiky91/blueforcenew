@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Reports & Analytics</h1>
+                    <p class="mt-1 text-sm text-gray-600">Platform insights and performance metrics</p>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="{{ url_for('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                    </a>
+                    <div class="flex space-x-2">
+                        <a href="{{ url_for('admin.export_report', type='overview') }}" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                            <i class="fas fa-download mr-2"></i>Export Overview
+                        </a>
+                        <a href="{{ url_for('admin.export_report', type='vendors') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                            <i class="fas fa-download mr-2"></i>Export Vendors
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Date Range Filter -->
+        <div class="bg-white shadow rounded-lg p-6 mb-6">
+            <form method="GET" class="flex items-center space-x-4">
+                <label for="date_range" class="text-sm font-medium text-gray-700">Date Range:</label>
+                <select name="date_range" id="date_range" onchange="this.form.submit()" 
+                        class="border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                    <option value="7_days" {% if date_filter == '7_days' %}selected{% endif %}>Last 7 Days</option>
+                    <option value="30_days" {% if date_filter == '30_days' %}selected{% endif %}>Last 30 Days</option>
+                    <option value="90_days" {% if date_filter == '90_days' %}selected{% endif %}>Last 90 Days</option>
+                    <option value="1_year" {% if date_filter == '1_year' %}selected{% endif %}>Last Year</option>
+                </select>
+            </form>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <a href="{{ url_for('admin.financial_reports') }}" class="bg-white p-6 shadow rounded-lg hover:shadow-md transition-shadow">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-dollar-sign text-green-500 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium text-gray-900">Financial Reports</h3>
+                        <p class="text-sm text-gray-500">Revenue, earnings, and financial analytics</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('admin.user_analytics') }}" class="bg-white p-6 shadow rounded-lg hover:shadow-md transition-shadow">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-users text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium text-gray-900">User Analytics</h3>
+                        <p class="text-sm text-gray-500">User behavior and engagement metrics</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('admin.analytics') }}" class="bg-white p-6 shadow rounded-lg hover:shadow-md transition-shadow">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-chart-line text-purple-500 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium text-gray-900">Advanced Analytics</h3>
+                        <p class="text-sm text-gray-500">Detailed performance insights</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- User Registrations Chart -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">User Registrations</h3>
+                <div class="h-64">
+                    <canvas id="userRegistrationsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Service Requests Chart -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Service Requests</h3>
+                <div class="h-64">
+                    <canvas id="serviceRequestsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Popularity -->
+        <div class="bg-white shadow rounded-lg p-6 mb-8">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Category Popularity</h3>
+            {% if category_stats %}
+            <div class="space-y-4">
+                {% for category_name, request_count in category_stats %}
+                <div class="flex items-center">
+                    <div class="w-1/4 text-sm font-medium text-gray-900">{{ category_name }}</div>
+                    <div class="w-3/4">
+                        <div class="bg-gray-200 rounded-full h-4">
+                            {% set max_requests = category_stats[0][1] if category_stats else 1 %}
+                            <div class="bg-blue-600 h-4 rounded-full" 
+                                 style="width: {{ (request_count / max_requests * 100) if max_requests > 0 else 0 }}%"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">{{ request_count }} requests</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500">No category data available for the selected period.</p>
+            {% endif %}
+        </div>
+
+        <!-- Top Performing Vendors -->
+        <div class="bg-white shadow rounded-lg p-6 mb-8">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Top Performing Vendors</h3>
+            {% if top_vendors %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Business Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Requests</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for business_name, rating, total_reviews, total_requests, completed_requests in top_vendors %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                {{ business_name or 'Unnamed Business' }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {% if rating %}
+                                    {{ "%.1f"|format(rating) }} <i class="fas fa-star text-yellow-400"></i>
+                                {% else %}
+                                    No rating
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ total_requests }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ completed_requests }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500">No vendor performance data available for the selected period.</p>
+            {% endif %}
+        </div>
+
+        <!-- Service Request Status Distribution -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Service Request Status Distribution</h3>
+            {% if status_distribution %}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {% for status, count in status_distribution %}
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900">{{ count }}</div>
+                    <div class="text-sm text-gray-500 capitalize">{{ status.replace('_', ' ') }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500">No service request data available for the selected period.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// User Registrations Chart
+const userRegData = {{ user_registrations | tojson }};
+const userRegLabels = userRegData.map(item => item[0]);
+const userRegCounts = userRegData.map(item => item[1]);
+
+const userRegCtx = document.getElementById('userRegistrationsChart').getContext('2d');
+new Chart(userRegCtx, {
+    type: 'line',
+    data: {
+        labels: userRegLabels,
+        datasets: [{
+            label: 'User Registrations',
+            data: userRegCounts,
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Service Requests Chart
+const serviceReqData = {{ service_requests | tojson }};
+const serviceReqLabels = serviceReqData.map(item => item[0]);
+const serviceReqCounts = serviceReqData.map(item => item[1]);
+
+const serviceReqCtx = document.getElementById('serviceRequestsChart').getContext('2d');
+new Chart(serviceReqCtx, {
+    type: 'line',
+    data: {
+        labels: serviceReqLabels,
+        datasets: [{
+            label: 'Service Requests',
+            data: serviceReqCounts,
+            borderColor: 'rgb(16, 185, 129)',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
